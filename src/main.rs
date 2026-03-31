@@ -1,4 +1,5 @@
 use std::thread;
+use clap::Parser;
 use prometheus::{Encoder, Gauge, TextEncoder};
 use solaredge_modbus::TcpClient;
 use tiny_http::{Header, Response, Server};
@@ -176,11 +177,32 @@ impl Metrics {
     }
 }
 
+#[derive(Parser, Debug)]
+struct Args {
+    /// Hostname or IP address of the SolarEdge device
+    #[arg(long)]
+    host: String,
+
+    /// Port of the SolarEdge device
+    #[arg(short, long, default_value = "1502")]
+    port: u16,
+
+    /// Device ID of the SolarEdge device
+    #[arg(short, long, default_value = "1")]
+    device_id: u8,
+
+    /// Port to serve metrics on
+    #[arg(short, long, default_value = "9092")]
+    metrics_port: u16,
+}
+
 fn main() {
+    let args = Args::parse();
+
     let metrics = Metrics::register();
 
     thread::spawn(move || {
-        let mut client = TcpClient::new("10.100.200.1", 1502, 1)
+        let mut client = TcpClient::new(&args.host, args.port, args.device_id)
             .unwrap_or_else(|e| {
                 eprintln!("Failed to connect: {}", e);
                 std::process::exit(1);
@@ -192,12 +214,14 @@ fn main() {
         }
     });
 
-    let server = Server::http("0.0.0.0:9092").unwrap_or_else(|e| {
+    let server_address = format!("0.0.0.0:{}", args.metrics_port);
+
+    let server = Server::http(&server_address).unwrap_or_else(|e| {
         eprintln!("Failed to start server: {}", e);
         std::process::exit(1);
     });
 
-    println!("Listening on http://0.0.0.0:9092/metrics");
+    println!("Listening on {}/metrics", &server_address);
 
     for request in server.incoming_requests() {
         let encoder = TextEncoder::new();
