@@ -210,7 +210,7 @@ fn main() {
 
         loop {
             metrics.update(&mut client);
-            thread::sleep(std::time::Duration::from_secs(1));
+            thread::sleep(std::time::Duration::from_secs(5));
         }
     });
 
