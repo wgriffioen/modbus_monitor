@@ -114,66 +114,31 @@ impl Metrics {
     }
 
     fn update(&self, client: &mut TcpClient) {
-        if let Ok(v) = client.ac_current() {
-            self.ac_current.set(v);
-        }
-        if let Ok(v) = client.ac_current_a() {
-            self.ac_current_a.set(v);
-        }
-        if let Ok(v) = client.ac_current_b() {
-            self.ac_current_b.set(v);
-        }
-        if let Ok(v) = client.ac_current_c() {
-            self.ac_current_c.set(v);
-        }
-        if let Ok(v) = client.ac_voltage_ab() {
-            self.ac_voltage_ab.set(v);
-        }
-        if let Ok(v) = client.ac_voltage_bc() {
-            self.ac_voltage_bc.set(v);
-        }
-        if let Ok(v) = client.ac_voltage_ca() {
-            self.ac_voltage_ca.set(v);
-        }
-        if let Ok(v) = client.ac_voltage_an() {
-            self.ac_voltage_an.set(v);
-        }
-        if let Ok(v) = client.ac_voltage_bn() {
-            self.ac_voltage_bn.set(v);
-        }
-        if let Ok(v) = client.ac_voltage_cn() {
-            self.ac_voltage_cn.set(v);
-        }
-        if let Ok(v) = client.ac_power() {
-            self.ac_power.set(v);
-        }
-        if let Ok(v) = client.ac_frequency() {
-            self.ac_frequency.set(v);
-        }
-        if let Ok(v) = client.ac_va() {
-            self.ac_va.set(v);
-        }
-        if let Ok(v) = client.ac_var() {
-            self.ac_var.set(v);
-        }
-        if let Ok(v) = client.power_factor() {
-            self.power_factor.set(v);
-        }
-        if let Ok(v) = client.energy_wh() {
-            self.energy_wh.set(v);
-        }
-        if let Ok(v) = client.dc_current() {
-            self.dc_current.set(v);
-        }
-        if let Ok(v) = client.dc_voltage() {
-            self.dc_voltage.set(v);
-        }
-        if let Ok(v) = client.dc_power() {
-            self.dc_power.set(v);
-        }
-        if let Ok(v) = client.temp_sink() {
-            self.temp_sink.set(v);
-        }
+        let exit_with_error = |e| {
+            eprintln!("Error while reading value: {}", e);
+            std::process::exit(1);
+        };
+
+        self.ac_current.set(client.ac_current().unwrap_or_else(exit_with_error));
+        self.ac_current_a.set(client.ac_current_a().unwrap_or_else(exit_with_error));
+        self.ac_current_b.set(client.ac_current_b().unwrap_or_else(exit_with_error));
+        self.ac_current_c.set(client.ac_current_c().unwrap_or_else(exit_with_error));
+        self.ac_voltage_ab.set(client.ac_voltage_ab().unwrap_or_else(exit_with_error));
+        self.ac_voltage_bc.set(client.ac_voltage_bc().unwrap_or_else(exit_with_error));
+        self.ac_voltage_ca.set(client.ac_voltage_ca().unwrap_or_else(exit_with_error));
+        self.ac_voltage_an.set(client.ac_voltage_an().unwrap_or_else(exit_with_error));
+        self.ac_voltage_bn.set(client.ac_voltage_bn().unwrap_or_else(exit_with_error));
+        self.ac_voltage_cn.set(client.ac_voltage_cn().unwrap_or_else(exit_with_error));
+        self.ac_power.set(client.ac_power().unwrap_or_else(exit_with_error));
+        self.ac_frequency.set(client.ac_frequency().unwrap_or_else(exit_with_error));
+        self.ac_va.set(client.ac_va().unwrap_or_else(exit_with_error));
+        self.ac_var.set(client.ac_var().unwrap_or_else(exit_with_error));
+        self.power_factor.set(client.power_factor().unwrap_or_else(exit_with_error));
+        self.energy_wh.set(client.energy_wh().unwrap_or_else(exit_with_error));
+        self.dc_current.set(client.dc_current().unwrap_or_else(exit_with_error));
+        self.dc_voltage.set(client.dc_voltage().unwrap_or_else(exit_with_error));
+        self.dc_power.set(client.dc_power().unwrap_or_else(exit_with_error));
+        self.temp_sink.set(client.temp_sink().unwrap_or_else(exit_with_error));
     }
 }
 
